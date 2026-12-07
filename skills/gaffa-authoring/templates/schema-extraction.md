@@ -27,7 +27,8 @@ curl -sS -X POST https://api.gaffa.dev/v1/schemas \
 
 A schema is a structured object: a `name`, a `description`, and a `fields` array where each field has `type`, `name`, and `description`.
 The response carries the schema id.
-Use `PUT /v1/schemas/{id}` to update, `GET /v1/schemas` to list, and `DELETE /v1/schemas/{id}` to remove, which answers 204 with an empty body.
+Use `PUT /v1/schemas/{id}` to update, which answers 200 with the updated schema in the standard envelope (`{"data": <dataSchema>, "error": {"type","id","code","message"}}`), where the body sent is a `dataSchema` of `id`, `name`, `description`, `fields`, and field `type` is one of `string`, `integer`, `boolean`, `datetime`, `double`, `decimal`, `object`, `array`.
+Use `GET /v1/schemas` to list, and `DELETE /v1/schemas/{id}` to remove.
 Update and delete both take the id in the path.
 Confirm the exact create body against the live docs before relying on it, because the schema body format can change.
 

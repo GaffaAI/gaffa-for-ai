@@ -59,7 +59,6 @@ On a large content-rich page, `parse_json` over the full DOM can fail with `acti
 - Settings fields under `settings`: `actions`, `time_limit`, `record_request`, `max_media_bandwidth` (in MB, 0 blocks all images and videos, unset means no limit), `block_ads` (beta, default false), `log_redirects`, which adds a `redirects` list of every URL the browser went through to the response.
   Also `block_non_essential_assets` (default false), which blocks fonts and third-party stylesheets to reduce bandwidth, without blocking scripts or API calls a JS SPA needs to function.
   `output` is an object with `webhook_url`, restricted to integration requests.
-  `session_continuation` is an object with `enabled`, `duration_minutes` (default 30) and `vendor`.
   `max_cache_age` and `proxy_location` are root-level body fields, not under `settings`.
 - `max_cache_age` is in seconds and defaults to 0, so the cross-user cache is only used when you set it.
 - A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, except 401, which is the plain text `Invalid API Key`, so do not JSON-parse an error body blindly.

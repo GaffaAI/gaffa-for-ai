@@ -35,7 +35,7 @@ The only cap that applies is the credits-per-invocation cap on the optional re-r
    Other actions are deterministically priced.
    A browser request is billed at 1 credit per 30 seconds of runtime, doubled when screen recording is on.
    Proxy bandwidth is billed at 750 credits per GB for any request that sets `proxy_location`.
-   A mapping request (`/v1/site/map`) costs 2 credits when it builds the map, 1 when it serves a cached map ranked by a `search_query`, and 0 for a cached map without one, or for a partial failure.
+   See the Credits and Pricing page for the current cost of mapping requests (`/v1/site/map`).
 5. Request recordings (`settings.record_request: true`) are a recon and debugging tool, they cost extra, so leave them off in shipped code.
    `/gaffa-debug` needs one, without it the skill can only suggest re-running the failing request with recording enabled.
    The plans' general data retention applies (7 days / 30 days / 3 months), recordings share that window.
@@ -137,7 +137,6 @@ All of these fields live under the top-level `data` object in the response.
   Classify that as a wrong action rather than a `parse_json` to be tuned.
 - `data.error_reason` matching bot detection or captcha indicates target-site bot protection.
   If the recording shows no `proxy_location` on the request, suggest adding one with `us` as the default, not a script change.
-  Proxies need a paid account.
   If one location is blocked, try another supported location (ie, sg, fr), unless the goal is geo-specific and switching would return irrelevant results.
 - `data.running_time` much greater than `data.page_load_time` indicates flaky timing.
   Add a `wait` action or raise `time_limit`.

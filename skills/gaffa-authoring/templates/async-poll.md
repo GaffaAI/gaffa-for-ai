@@ -34,7 +34,7 @@ The response is wrapped in a top-level `data` object, so the id is at `data.id`.
 The 60000 ms above (60 seconds) matches the default, set it anyway so the value is visible and intentional.
 If you omit `time_limit` it defaults to 60000 ms on every plan, it does not grow with the plan.
 Set it explicitly and raise it toward your plan max if the job needs longer (async maximums: Pay As You Go and Starter 60,000 ms / 60s, Startup 120,000 ms / 2 min, Growth 300,000 ms / 5 min).
-A value above the cap is rejected with a 400 `time_limit_too_long` before the request runs.
+A value above the cap is rejected with `{"error": {"type": "browser_request", "code": "sync_request_too_long", "message": "The maximum allowed time limit for a synchronous request with your plan is xxxms, use an async request for longer time limits"}}` before the request runs.
 
 ## Poll
 
@@ -51,7 +51,6 @@ Always bound the loop with a deadline so it cannot spin forever, for example `ti
 On reaching the deadline, stop and report a timeout rather than continuing to poll.
 A finished run carries `data.actions` (each action result is in `data.actions[].output`, a storage URL by default or the content itself with `output_type: "inline"`) plus `data.credit_usage`, `data.from_cache`, `data.started_at`, `data.completed_at`, `data.running_time`, and `data.page_load_time`.
 It also carries `data.http_status_code`, `data.url`, `data.actual_url`, `data.proxy_location`, `data.redirects` (when `log_redirects` was set), and `data.data_deleted`.
-When session continuation is enabled, it also carries a `data.session_continuation` object with `session_id`, `host`, `port`, `username`, `password`, `expires_at`, `location`, and `assigned_ip`.
 A failed run carries `data.error` and `data.error_reason`.
 If you set `record_request: true`, the response also carries `data.video`.
 

@@ -40,7 +40,7 @@ The skill enforces the caps below.
    Other actions are deterministically priced.
    A browser request is billed at 1 credit per 30 seconds of runtime, doubled when screen recording is on.
    Proxy bandwidth is billed at 750 credits per GB for any request that sets `proxy_location`.
-   A mapping request (`/v1/site/map`) costs 2 credits when it builds the map, 1 when it serves a cached map ranked by a `search_query`, and 0 for a cached map without one, or for a partial failure.
+   See the Credits and Pricing page for the current cost of mapping requests (`/v1/site/map`).
 5. Request recordings (`settings.record_request: true`) are a recon and debugging tool, they cost extra.
    The find loop is reconnaissance, so it records every browser request it makes and `/gaffa-debug` has a recording to inspect a failed attempt.
    Leave it off in the re-runnable script the skill hands back.
@@ -64,8 +64,8 @@ LLM-backed extraction runs through the `parse_json` action, with an inline `data
 On a large content-rich page, `parse_json` over the full DOM can fail with `action_failed` (verified on Wikipedia), so narrow the input with a `selector` for the region that holds the data, or set `input_token_cap`.
 
 Reconnaissance uses `POST /v1/site/map` (singular `map`) or a broad markdown capture (`generate_markdown`).
-The POST can run synchronously and return the links directly, or set `async: true` in the request body to get the request back immediately with state `pending` and poll `GET /v1/site/map/{id}` for the result.
-A `search_query` ranks the returned links by similarity (best first, with `extracted_text` and `similarity_score` on each link), and results can be truncated (`truncated`, `total_link_count`) or partial (`partial_failure`, `failed_sitemaps`).
+`POST v1/site/map` creates the map and awaits the result, with a payload of only `url` and an optional `max_cache_age`, and has a maximum running time of 60 seconds.
+The response returns `links` (all URLs, de-duplicated and sorted alphabetically) plus `link_count`.
 
 ## Preferences
 
@@ -154,7 +154,7 @@ On `needs-human-review` or `terminal-failure`, end the output with one line: *St
   Required: target URL and a plain-language goal.
   Optional: an explicit validator passed as `--validator` (a regex, JSON schema, or expected type) for deterministic termination, and a max-iterations override.
 - Pre-flight credit estimate before each request.
-  Pause and confirm when the invocation total would breach `CREDITS_PER_INVOCATION`.
+  A request that gets cut off for running too long isn't billed for the attempt, and only successful requests deduct credits, so pause and confirm when the invocation total would breach `CREDITS_PER_INVOCATION`.
   Browser requests are billed at 1 credit per 30 seconds of runtime, doubled to 2 credits per 30 seconds when screen recording is enabled, and mapping requests at up to 2 credits each, factor both into the estimate.
   For token-priced actions (`parse_json`, `/v1/schemas`) gate against the upper bound of the estimate, not the midpoint.
   For `parse_json`, fetch current rates from https://gaffa.dev/docs/features/browser-requests/actions/parse-json.md once per invocation, reuse that cached rate for later requests, and add a 50% safety margin on output tokens.

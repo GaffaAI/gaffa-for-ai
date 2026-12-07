@@ -7,7 +7,7 @@ The field set includes `data.id`, `data.url`, `data.actual_url`, `data.state`, `
 Each action entry carries `id`, `type`, `custom_id`, `timestamp`, `output`, `reference` and `error`.
 `output` is a URL by default or the content itself for `output_type: "inline"`.
 A `loop` entry also carries `iterations` and a nested `actions` array.
-When relevant the response also carries `data.error`, `data.error_reason`, `data.proxy_location`, and `data.session_continuation` (when session continuation is enabled).
+When relevant the response also carries `data.error`, `data.error_reason`, and `data.proxy_location`.
 `data.data_deleted: true` means the request is returned as metadata only.
 Its actions, video and redirects are no longer available, and it is never served from cache.
 With `log_redirects` set it also carries `data.redirects`.
@@ -20,7 +20,7 @@ A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, excep
 | `data.http_status_code` 4xx plus `data.error_reason` | gaffa API misuse (malformed body, bad field) | One-line patch to the offending field |
 | `data.state` `completed` but an action `output` is empty | target-site DOM change vs wrong selector | Diff actions against a fresh capture, then correct the selector or accept the DOM moved |
 | `parse_json` action has `error: action_failed`, no `output` | invalid `data_schema`, or `parse_json` run over the full DOM of a large page | Fix the schema to the structured form first. If the schema is valid, narrow the input with a `selector` or `input_token_cap` |
-| `data.error_reason` matches bot detection or captcha | target-site bot protection | Set `proxy_location` (`us` by default) if the request had none, or try another location (`ie`, `sg`, `fr`) if one is blocked. Needs a paid account. Not a script change |
+| `data.error_reason` matches bot detection or captcha | target-site bot protection | Set `proxy_location` (`us` by default) if the request had none, or try another location (`ie`, `sg`, `fr`) if one is blocked. Not a script change |
 | a proxy or access error | the site is restricted on the proxy network | Retry the request once without `proxy_location` |
 | `data.running_time` much greater than `data.page_load_time` | flaky timing | Add a `wait` action or raise `time_limit` |
 | `data.error` is `request_timeout` and the open actions end `action_cancelled` | the request hit `time_limit` | Raise `time_limit` within the plan cap or trim the actions. A request cancelled this way is not billed |

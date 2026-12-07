@@ -34,7 +34,7 @@ The skill runs entirely on the developer's machine: it reads the gaffa docs but 
    Other actions are deterministically priced.
    A browser request is billed at 1 credit per 30 seconds of runtime, doubled when screen recording is on.
    Proxy bandwidth is billed at 750 credits per GB for any request that sets `proxy_location`.
-   A mapping request (`/v1/site/map`) costs 2 credits when it builds the map, 1 when it serves a cached map ranked by a `search_query`, and 0 for a cached map without one, or for a partial failure.
+   See the Credits and Pricing page for the current cost of mapping requests (`/v1/site/map`).
 5. Request recordings (`settings.record_request: true`) are a recon and debugging tool, they cost extra, so leave them off in shipped code.
    `/gaffa-debug` needs one, without it the skill can only suggest re-running the failing request with recording enabled.
    The plans' general data retention applies (7 days / 30 days / 3 months), recordings share that window.
