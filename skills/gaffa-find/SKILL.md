@@ -64,8 +64,8 @@ LLM-backed extraction runs through the `parse_json` action, with an inline `data
 On a large content-rich page, `parse_json` over the full DOM can fail with `action_failed` (verified on Wikipedia), so narrow the input with a `selector` for the region that holds the data, or set `input_token_cap`.
 
 Reconnaissance uses `POST /v1/site/map` (singular `map`) or a broad markdown capture (`generate_markdown`).
-`POST v1/site/map` creates the map and awaits the result, with a payload of only `url` and an optional `max_cache_age`, and has a maximum running time of 60 seconds.
-The response returns `links` (all URLs, de-duplicated and sorted alphabetically) plus `link_count`.
+The POST can run synchronously and return the links directly, or set `async: true` in the request body to get the request back immediately with state `pending` and poll `GET /v1/site/map/{id}` for the result.
+A `search_query` ranks the returned links by similarity (best first, with `extracted_text` and `similarity_score` on each link), and results can be truncated (`truncated`, `total_link_count`) or partial (`partial_failure`, `failed_sitemaps`).
 
 ## Preferences
 
