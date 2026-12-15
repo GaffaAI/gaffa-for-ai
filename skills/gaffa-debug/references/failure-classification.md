@@ -17,7 +17,8 @@ A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, excep
 
 | Signal in recording | Likely cause | Smallest fix |
 |---|---|---|
-| `data.http_status_code` 4xx plus `data.error_reason` | gaffa API misuse (malformed body, bad field) | One-line patch to the offending field |
+| 400 response: a required action parameter missing (`missing_action_param`), the url or actions missing, an invalid action or action parameters, or a `time_limit` above the plan or sync limit (`time_limit_too_long`) | gaffa API misuse (malformed body, bad field) | One-line patch to the offending field |
+| 408 response with code `system_timeout` | Gaffa did not answer the sync request in time, not a script error | Retry, or switch to the async-poll template |
 | `data.state` `completed` but an action `output` is empty | target-site DOM change vs wrong selector | Diff actions against a fresh capture, then correct the selector or accept the DOM moved |
 | `parse_json` action has `error: action_failed`, no `output` | invalid `data_schema`, or `parse_json` run over the full DOM of a large page | Fix the schema to the structured form first. If the schema is valid, narrow the input with a `selector` or `input_token_cap` |
 | `data.error_reason` matches bot detection or captcha | target-site bot protection | Set `proxy_location` (`us` by default) if the request had none, or try another location (`ie`, `sg`, `fr`) if one is blocked. Not a script change |

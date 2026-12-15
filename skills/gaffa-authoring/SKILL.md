@@ -55,15 +55,18 @@ On a large content-rich page, `parse_json` over the full DOM can fail with `acti
 - Endpoints: `POST/GET /v1/browser/requests`, `GET /v1/browser/requests/{id}`, `POST/GET /v1/schemas`, `PUT /v1/schemas/{id}`, `DELETE /v1/schemas/{id}`, `POST/GET /v1/site/map`, `GET /v1/site/map/{id}`.
   The path is singular `map`, easy to typo as `maps`.
   Schema update and delete both take the id in the path.
+  `GET /v1/site/map` is filterable and paginated, taking `ids`, `status` (valid values pending, completed, failed), `pageSize` (default 30, max 100) and `page` (default 1), and returning a paged envelope of `total_pages`, `total_records`, `results`, `page` and `page_size`.
 - `GET /v1/browser/requests` supports query parameters `ids`, `status` (pending, completed, failed, queued), `pageSize` (default 30, max 100) and `page` (default 1), and returns a paged envelope of `total_pages`, `total_records`, `results`, `page` and `page_size`.
-- Settings fields under `settings`: `actions`, `time_limit`, `record_request`, `max_media_bandwidth` (in MB, 0 blocks all images and videos, unset means no limit), `block_ads` (beta, default false), `log_redirects`, which adds a `redirects` list of every URL the browser went through to the response.
+  `GET /v1/schemas` takes the same `pageSize` (default 30, max 100) and `page` (default 1) query parameters and returns the identical paged envelope of `total_pages`, `total_records`, `results`, `page` and `page_size`.
+- Settings fields under `settings`: `actions`, `time_limit`, `record_request`, `max_media_bandwidth` (in MB, 0 blocks all images and videos, unset means no limit), `block_ads` (default false), which enables ad blocking for this request, `log_redirects`, which adds a `redirects` list of every URL the browser went through to the response.
   Also `block_non_essential_assets` (default false), which blocks fonts and third-party stylesheets to reduce bandwidth, without blocking scripts or API calls a JS SPA needs to function.
   `output` is an object with `webhook_url`, restricted to integration requests.
   `max_cache_age` and `proxy_location` are root-level body fields, not under `settings`.
 - `max_cache_age` is in seconds and defaults to 0, so the cross-user cache is only used when you set it.
 - A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, except 401, which is the plain text `Invalid API Key`, so do not JSON-parse an error body blindly.
 - If `time_limit` is not set, it defaults to 60000 ms on every plan, it does not grow with the plan.
-  An explicit value above your plan's maximum is rejected with a 400 `time_limit_too_long` before the request runs.
+  POST v1/browser/requests documents a 400 response for a request that is invalid, e.g. a required action parameter is missing (`missing_action_param`), the url or actions are missing, an action or its parameters are invalid, or a synchronous request's time_limit is above its limit.
+  Before the request runs, a `time_limit` above your plan's maximum, or above 120000 ms on a sync request, gets a 400 `time_limit_too_long`, whose message points to an async request when that would allow more.
   Set it explicitly so the value is visible and intentional.
 - Available actions: `click`, `scroll`, `select`, `type`, `wait`, `capture_cookies`, `capture_dom`, `capture_screenshot`, `capture_snapshot`, `download_file`, `generate_markdown`, `generate_simplified_dom`, `parse_json`, `print`, `block_dom_removals`, `capture_element`, `parse_table`, and `loop` (beta), which repeats nested actions inside one request.
   The per-action parameter catalog lives in `references/actions.md`.

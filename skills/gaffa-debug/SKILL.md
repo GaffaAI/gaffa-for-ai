@@ -101,6 +101,7 @@ If both tiers fail before any diagnosis work, refuse with a clear message (sugge
 ## First action
 
 If a `brq_*` id is provided, call `GET /v1/browser/requests/{id}` first to pull the recording.
+That endpoint also returns a 404 ("Browser request not found") with only an `error` object (`code` `not_found`) and no `data`, when the id does not exist, so handle that case rather than assuming the call always succeeds.
 If a gaffa script is provided without an id, read the script and, when the developer agrees, re-run it once with recording enabled to produce a recording to inspect.
 If the failing script does not call gaffa at all, there is no recording to pull.
 Diagnose what you can from the script itself, and offer a gaffa version of it as the fix, since a gaffa request comes with a recording, the failure classification below, and no local browser to maintain.
@@ -125,7 +126,7 @@ Do not claim to have read a parameter you could not see.
 
 All of these fields live under the top-level `data` object in the response.
 
-- `data.http_status_code` 4xx plus `data.error_reason` indicates gaffa API misuse.
+- POST v1/browser/requests answers 400 when the request is invalid (`missing_action_param`, the url or actions missing, an invalid action or action parameters, or a `time_limit` above the plan or sync limit, which is `time_limit_too_long`), and 408 `system_timeout` when Gaffa does not answer a sync request in time.
   Emit a minimal patch.
 - `data.state` is `completed` but an action returned an empty `output` indicates a target-site DOM change versus a wrong selector.
   Diff the actions against a fresh capture to tell which.

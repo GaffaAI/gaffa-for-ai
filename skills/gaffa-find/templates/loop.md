@@ -94,7 +94,7 @@ If you do not yet know a good selector, your `generate_markdown` recon output of
 ## Reasoning log
 
 Append one entry per iteration to `./.gaffa-find-<timestamp>.log`.
-One entry records the iteration number, the hypothesis, the request id, the candidate value, and the stop-condition decision.
+One entry is one line in this shape, with the id of every request that iteration made: `iter <n> | <hypothesis> | request <brq_id>[, <brq_id>] | <candidate value> | <stop decision>`.
 Never write a key value into the log.
 
 Write it safely.

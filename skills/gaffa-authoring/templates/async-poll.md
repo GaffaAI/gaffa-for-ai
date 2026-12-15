@@ -34,7 +34,8 @@ The response is wrapped in a top-level `data` object, so the id is at `data.id`.
 The 60000 ms above (60 seconds) matches the default, set it anyway so the value is visible and intentional.
 If you omit `time_limit` it defaults to 60000 ms on every plan, it does not grow with the plan.
 Set it explicitly and raise it toward your plan max if the job needs longer (async maximums: Pay As You Go and Starter 60,000 ms / 60s, Startup 120,000 ms / 2 min, Growth 300,000 ms / 5 min).
-A value above the cap is rejected with `{"error": {"type": "browser_request", "code": "sync_request_too_long", "message": "The maximum allowed time limit for a synchronous request with your plan is xxxms, use an async request for longer time limits"}}` before the request runs.
+A value above the limit is rejected with a 400 `time_limit_too_long` before the request runs.
+The documented 400 causes on POST v1/browser/requests are a required action parameter missing (`missing_action_param`), the url or actions missing, an invalid action or action parameters, or a synchronous request's time_limit above its limit.
 
 ## Poll
 
