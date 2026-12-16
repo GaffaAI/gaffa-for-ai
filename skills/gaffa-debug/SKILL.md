@@ -126,8 +126,12 @@ Do not claim to have read a parameter you could not see.
 
 All of these fields live under the top-level `data` object in the response.
 
-- POST v1/browser/requests answers 400 when the request is invalid (`missing_action_param`, the url or actions missing, an invalid action or action parameters, or a `time_limit` above the plan or sync limit, which is `time_limit_too_long`), and 408 `system_timeout` when Gaffa does not answer a sync request in time.
+- POST v1/browser/requests answers 400 when the request is invalid (`missing_action_param`, the url or actions missing, an invalid action or action parameters, or a `time_limit` above the plan or sync limit, which is `time_limit_too_long`).
   Emit a minimal patch.
+- A 408 `system_timeout` means Gaffa did not answer a sync request in time, not that the request is invalid.
+  Do not emit a validity patch.
+  Suggest a retry, or setting `"async": true` and polling `GET /v1/browser/requests/{id}`.
+  A retry follows the re-run rule below, with the credit estimate and an explicit yes.
 - `data.state` is `completed` but an action returned an empty `output` indicates a target-site DOM change versus a wrong selector.
   Diff the actions against a fresh capture to tell which.
 - `data.error` is `action_failed` on a `parse_json` action has two common, verified causes.
