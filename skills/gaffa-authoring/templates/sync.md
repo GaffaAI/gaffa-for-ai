@@ -25,7 +25,10 @@ curl -sS -X POST https://api.gaffa.dev/v1/browser/requests \
 
 ## Notes
 
-- The sync cap is plan-tiered: 60,000 ms (60s) on Pay As You Go and Starter, 120,000 ms (2 min) on Startup and Growth, a higher `time_limit` is rejected with the error code `sync_request_too_long` (type `browser_request`), whose message tells you to use an async request for longer time limits.
+- Synchronous requests return the result, or a 408 `system_timeout` if Gaffa does not answer within about 124 s.
+  The sync cap is plan-tiered: 60,000 ms (60s) on Pay As You Go and Starter, 120,000 ms (2 min) on Startup and Growth.
+  A higher `time_limit` is rejected with a 400 `time_limit_too_long` before the request runs.
+  A request that hits its `time_limit` still answers 200, with `data.error` set to `request_timeout`.
   The async maximums differ: 60,000 ms (60s) on Pay As You Go and Starter, 120,000 ms (2 min) on Startup, 300,000 ms (5 min) on Growth.
   If the job can exceed the sync cap, prefer the async-poll template instead.
 - Set the HTTP client read timeout above `time_limit` so the client does not abort a request that is still within its allowed runtime.

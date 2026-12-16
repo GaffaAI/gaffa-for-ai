@@ -163,6 +163,7 @@ On `needs-human-review` or `terminal-failure`, end the output with one line: *St
 - `--reconnaissance-only` returns the site map or landing capture without entering the extraction loop.
 - Per-iteration reasoning is logged to `./.gaffa-find-<timestamp>.log` in the developer's working directory, written through the redaction-then-tempfile-then-atomic-rename path.
   Create it before the first request and append after every iteration, a run without the log is incomplete.
+  Write each entry as one line in this shape, with the id of every request that iteration made: `iter <n> | <hypothesis> | request <brq_id>[, <brq_id>] | <candidate value> | <stop decision>`.
   See `templates/loop.md` for the rationale and shape.
 - Always set `settings.time_limit` explicitly.
 - Set `settings.record_request: true` on each browser request in the loop, they are reconnaissance, so a failing attempt can be triaged with `/gaffa-debug`.
@@ -173,6 +174,6 @@ On `needs-human-review` or `terminal-failure`, end the output with one line: *St
   If a request fails with a proxy or access error, retry it once without `proxy_location`, some sites are restricted on the proxy network.
 - Do not invent an answer.
   If the goal is not found within budget, stop with `needs-human-review` and say so plainly.
-- Returns both the answer and the working, re-runnable gaffa script.
+- Returns both the answer and the working, re-runnable gaffa script, with the complete script as a code block in the answer, not only in a file.
 
 See `templates/loop.md` for the reconnaissance, extraction, and reasoning-log shapes.
