@@ -15,7 +15,7 @@ jobs:
           node-version: 24
       # Prove the package packs cleanly on every change, so an allowlist mistake
       # is caught before merge. npm pack rather than npm publish --dry-run, since
-      # newer npm rejects a publish dry-run whenever package.json holds an already
-      # released version, which is the normal state of a pull request between
+      # newer npm rejects a publish dry-run whenever the manifest's version is
+      # already released, which is the normal state of a pull request between
       # releases.
       - run: npm pack --dry-run

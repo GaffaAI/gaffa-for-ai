@@ -40,7 +40,7 @@ jobs:
         id: tag
         shell: bash
         run: |
-          version="$(node -p "require('./package.json').version")"
+          version="$(npm pkg get version | tr -d '"')"
           if [[ "$version" == *-* ]]; then
             echo "dist=next" >> "$GITHUB_OUTPUT"
           else
