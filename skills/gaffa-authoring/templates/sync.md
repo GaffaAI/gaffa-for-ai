@@ -31,5 +31,7 @@ curl -sS -X POST https://api.gaffa.dev/v1/browser/requests \
   A request that hits its `time_limit` still answers 200, with `data.error` set to `request_timeout`.
   The async maximums differ: 60,000 ms (60s) on Pay As You Go and Starter, 120,000 ms (2 min) on Startup, 300,000 ms (5 min) on Growth.
   If the job can exceed the sync cap, prefer the async-poll template instead.
+- A sync request sent while the plan's concurrency limit is reached is rejected with 429 `concurrency_limit_exceeded`, it is not queued.
+  Wait the `Retry-After` seconds and resend, or use the async-poll template.
 - Set the HTTP client read timeout above `time_limit` so the client does not abort a request that is still within its allowed runtime.
 - Everything else (auth, `time_limit`, `record_request`, `max_cache_age`, `proxy_location`) behaves the same as the async pattern.

@@ -64,8 +64,12 @@ On a large content-rich page, `parse_json` over the full DOM can fail with `acti
   `max_cache_age` and `proxy_location` are root-level body fields, not under `settings`.
 - `max_cache_age` is in seconds and defaults to 0, so the cross-user cache is only used when you set it.
 - A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, except 401, which is the plain text `Invalid API Key`, so do not JSON-parse an error body blindly.
+- POST v1/browser/requests answers 429 when the plan's concurrency is used up: `concurrency_limit_exceeded` for a sync request (it is not queued), `queue_depth_exceeded` for an async request when the queue is full.
+  Wait the `Retry-After` seconds and resend.
+  For `queue_depth_exceeded`, send in batches no bigger than the queue size.
+  A rejected request uses no credits.
 - If `time_limit` is not set, it defaults to 60000 ms on every plan, it does not grow with the plan.
-  POST v1/browser/requests documents a 400 response for a request that is invalid, e.g. a required action parameter is missing (`missing_action_param`), the url or actions are missing, an action or its parameters are invalid, or a synchronous request's time_limit is above its limit.
+  POST v1/browser/requests documents a 400 response for a request that is invalid, e.g. a required action parameter is missing (`missing_action_param`), the url or actions are missing, an action or its parameters are invalid, or the time_limit is above the limit for your plan or for synchronous requests (`time_limit_too_long`).
   Before the request runs, a `time_limit` above your plan's maximum, or above 120000 ms on a sync request, gets a 400 `time_limit_too_long`, whose message points to an async request when that would allow more.
   Set it explicitly so the value is visible and intentional.
 - Available actions: `click`, `scroll`, `select`, `type`, `wait`, `capture_cookies`, `capture_dom`, `capture_screenshot`, `capture_snapshot`, `download_file`, `generate_markdown`, `generate_simplified_dom`, `parse_json`, `print`, `block_dom_removals`, `capture_element`, `parse_table`, and `loop` (beta), which repeats nested actions inside one request.
