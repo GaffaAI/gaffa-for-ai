@@ -35,7 +35,7 @@ The 60000 ms above (60 seconds) matches the default, set it anyway so the value 
 If you omit `time_limit` it defaults to 60000 ms on every plan, it does not grow with the plan.
 Set it explicitly and raise it toward your plan max if the job needs longer (async maximums: Pay As You Go and Starter 60,000 ms / 60s, Startup 120,000 ms / 2 min, Growth 300,000 ms / 5 min).
 A value above the limit is rejected with a 400 `time_limit_too_long` before the request runs.
-The documented 400 causes on POST v1/browser/requests are a required action parameter missing (`missing_action_param`), the url or actions missing, an invalid action or action parameters, or a synchronous request's time_limit above its limit.
+The documented 400 causes on POST v1/browser/requests are a required action parameter missing (`missing_action_param`), the url or actions missing, an invalid action or action parameters, or the time_limit above the limit for your plan or for synchronous requests (`time_limit_too_long`).
 
 ## Poll
 
@@ -48,10 +48,10 @@ Poll on an interval until the request is terminal.
 The parameters page documents `pending` while the request runs and `completed` once it is finished, the API reference filter also names `failed` and `queued`.
 A failed request comes back `completed` with `data.error` set, so treat `completed` with an empty `data.error` as success, and `failed` or any non-empty `data.error` as failure.
 Keep polling on any other state rather than hard-coding the in-progress names, so a name you did not anticipate is not misread as a failure.
-Always bound the loop with a deadline so it cannot spin forever, for example `time_limit` plus a margin for queueing and network.
+Always bound the loop with a deadline so it cannot spin forever, for example `time_limit` plus up to 10 minutes of queueing (a request that has not started by then fails with `timed_out`) plus a network margin.
 On reaching the deadline, stop and report a timeout rather than continuing to poll.
 A finished run carries `data.actions` (each action result is in `data.actions[].output`, a storage URL by default or the content itself with `output_type: "inline"`) plus `data.credit_usage`, `data.from_cache`, `data.started_at`, `data.completed_at`, `data.running_time`, and `data.page_load_time`.
-It also carries `data.http_status_code`, `data.url`, `data.actual_url`, `data.proxy_location`, `data.redirects` (when `log_redirects` was set), and `data.data_deleted`.
+It also carries `data.http_status_code`, `data.url`, `data.actual_url`, `data.proxy_location`, and `data.redirects` (when `log_redirects` was set).
 A failed run carries `data.error` and `data.error_reason`.
 If you set `record_request: true`, the response also carries `data.video`.
 

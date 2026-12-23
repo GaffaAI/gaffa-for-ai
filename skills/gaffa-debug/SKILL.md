@@ -115,8 +115,7 @@ Do not claim to have read a parameter you could not see.
 
 ## Behavior
 
-- If `GET /v1/browser/requests/{id}` returns the request with `data.data_deleted: true`, surface the plan-tiered retention reality (Starter 7 days, Startup 30 days, Growth 3 months).
-  The recording, if there was one, has expired.
+- If `GET /v1/browser/requests/{id}` answers 404 `not_found`, check the id and API key first, then whether the request is older than the plan-tiered retention window (Starter 7 days, Startup 30 days, Growth 3 months), after which the docs say the id stops resolving and the recording is gone.
 - If `settings.record_request` was not set on the original request, surface that no recording was captured, so a re-run is needed to inspect what happened.
 - A recommended re-run sets `record_request: true` and adds `capture_dom` and `capture_screenshot` actions.
 - All recording payloads have credential fields scrubbed per the credential-hygiene rules before being shown to the developer, to the agent, or to any LLM judge.
@@ -128,17 +127,21 @@ All of these fields live under the top-level `data` object in the response.
 
 - POST v1/browser/requests answers 400 when the request is invalid (`missing_action_param`, the url or actions missing, an invalid action or action parameters, or a `time_limit` above the plan or sync limit, which is `time_limit_too_long`).
   Emit a minimal patch.
+- A 429 (`concurrency_limit_exceeded` or `queue_depth_exceeded`) is a plan limit, not an invalid request, so do not emit a validity patch.
+  Suggest waiting the `Retry-After` seconds, sending fewer requests at once, or async for a sync request.
 - A 408 `system_timeout` means Gaffa did not answer a sync request in time, not that the request is invalid.
   Do not emit a validity patch.
   Suggest a retry, or setting `"async": true` and polling `GET /v1/browser/requests/{id}`.
   A retry follows the re-run rule below, with the credit estimate and an explicit yes.
 - `data.state` is `completed` but an action returned an empty `output` indicates a target-site DOM change versus a wrong selector.
   Diff the actions against a fresh capture to tell which.
-- `data.error` is `action_failed` on a `parse_json` action has two common, verified causes.
+- `data.error` is `action_failed` on a `parse_json` action has three known causes.
   First, an invalid `data_schema`: it must be the structured form `{name, description, fields: [{type, name, description}]}`, and a flat object such as `{"title": "string"}`, or a `schema` or `prompt` field, makes the action fail.
-  Second, an un-narrowed large page: `parse_json` over the full DOM of a content-rich page (for example a Wikipedia article) fails even with a valid schema, and the fix is a `selector` for the region that holds the data, or an `input_token_cap`.
-  Check the schema shape first, then the input size.
-  Where the data sits in a stable, well-structured place, say a table or a known element, the third option is to stop using `parse_json` for it: `parse_table` or `capture_element` cannot fail this way, cost the same every run, and are the better patch.
+  Second, an un-narrowed large page: `parse_json` over the full DOM of a content-rich page (for example a Wikipedia article) fails even with a valid schema, and the fix is a `selector` for the region that holds the data, or an `input_token_cap` below 60,000 tokens.
+  The action's own `error` then reads `Page too large to parse (over 240,000 characters)`.
+  Third, a slow parse: the action's own `error` reads `Parse timed out (over 90 seconds)`, fixed with fewer fields or a smaller region.
+  Check the schema shape first, then the action's `error`.
+  Where the data sits in a stable, well-structured place, say a table or a known element, another option is to stop using `parse_json` for it: `parse_table` or `capture_element` cannot fail this way, cost the same every run, and are the better patch.
   Classify that as a wrong action rather than a `parse_json` to be tuned.
 - `data.error_reason` matching bot detection or captcha indicates target-site bot protection.
   If the recording shows no `proxy_location` on the request, suggest adding one with `us` as the default, not a script change.

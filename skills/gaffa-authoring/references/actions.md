@@ -209,7 +209,8 @@ The documented rate for `gpt-4o-mini` is 1 credit per 20,000 input tokens and 1 
 - `model` (string, optional): the parsing model.
   Defaults to `gpt-4o-mini`, which is also the only accepted value at the moment.
 - `input_token_cap` (integer, optional): max source tokens, longer input is cut off at the cap.
-  Default 1000000.
+  Caps above 60,000 tokens have no effect, because content over 240,000 characters is rejected.
+  No default is documented.
 - `selector` (string, optional): selector for a content subset.
 - `output_type` (string, optional): one of `file`, `inline`.
   Default `file`.
@@ -233,6 +234,7 @@ When such a field has to stay in the schema, word it as a literal character chec
 Headers become the property names, lowercased, and characters other than letters and numbers become underscores, so `Ticket Price (£)` comes back as `ticket_price_`, check the keys before mapping them.
 Every value comes back as a string, convert numbers and dates on your side.
 Only real `<table>` markup parses, a div grid takes `parse_json` or `capture_element`.
+It costs no credits.
 If the table lazy-loads rows, scroll and wait first so the rows exist when it runs.
 There is no merged-cell handling, take `capture_dom` plus your own parser for those.
 
@@ -276,6 +278,8 @@ Do not emit a `prompt` field for `parse_json`.
 Verified behavior: running `parse_json` over the full DOM of a large, content-rich page (for example a Wikipedia article) returns `data.error: action_failed` with no `output`, even with a valid `data_schema`.
 Narrow the input to fix it: pass a `selector` for the region that holds the data (cheaper, around 2 credits in testing), or set `input_token_cap` (worked but cost more, around 4 credits).
 Small pages extract fine without either.
+The `parse_json` action's own `error` says which limit it hit: `Page too large to parse (over 240,000 characters)` is fixed with a `selector` or an `input_token_cap` below 60,000 tokens.
+`Parse timed out (over 90 seconds)` is fixed with fewer fields or a smaller region.
 
 ## When to use parse_json
 
