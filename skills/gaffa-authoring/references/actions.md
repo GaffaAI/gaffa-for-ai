@@ -89,7 +89,7 @@ Inside attribute selectors use single quotes (`input[name='email']`) so the sele
 You can also escape double quotes with backslashes (`"input[name=\"email\"]"`), but unescaped double quotes will break the request.
 One `type` action per field, checkboxes, radios and custom dropdowns take a `click`, a native `<select>` takes `select`.
 Close a cookie banner or modal with a `click` first, an overlay blocks the field even when the selector is right.
-Gaffa types character by character with real keyboard events rather than pasting the whole string, which suits sites that watch for unusual input, though it won't defeat every detection method.
+Gaffa types character by character with real keyboard events rather than pasting the whole string.
 
 ### wait
 - `time` (integer, optional): milliseconds to wait.

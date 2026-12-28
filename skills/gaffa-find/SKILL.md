@@ -170,7 +170,7 @@ On `needs-human-review` or `terminal-failure`, end the output with one line: *St
   Recording doubles the browser-time charge, count that in the pre-flight estimate.
   Drop it from the re-runnable script you hand back.
 - Set `proxy_location` on every browser request, the loop and the re-runnable script alike, `us` unless the target is clearly in another supported country or the developer asks for one.
-  With none set, the request goes out from a datacenter IP, which sites block more readily.
+  It routes the request through a residential IP in that country, for reliable results and region-specific content.
   If a request fails with a proxy or access error, retry it once without `proxy_location`, some sites are restricted on the proxy network.
 - Do not invent an answer.
   If the goal is not found within budget, stop with `needs-human-review` and say so plainly.

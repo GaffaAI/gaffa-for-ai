@@ -195,7 +195,7 @@ When the task reads data off a page, fetching the docs is not enough, capture th
   Set it to true only while exploring a site or when the developer is debugging a failing request, so `/gaffa-debug` has a recording to inspect within the retention window, and drop it again once the request works.
   Recording doubles the browser-time charge from 1 credit per 30 seconds to 2 credits per 30 seconds, say so in a code comment.
 - Set `proxy_location` on every emitted browser request, `us` unless the target is clearly in another supported country or the developer asks for one.
-  With none set, the request goes out from a datacenter IP, which sites block more readily, so the residential IP is the safer default.
+  It routes the request through a residential IP in that country, for reliable results and region-specific content.
   Proxies need a paid account, and all requests using `proxy_location` are billed at 750 credits per 1GB of bandwidth used, note the charge in a code comment.
   If a request fails with a proxy or access error, retry it once without `proxy_location`, some sites are restricted on the proxy network.
 - Default to the async pattern (`"async": true`, then poll the returned id).

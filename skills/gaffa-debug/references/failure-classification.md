@@ -19,7 +19,7 @@ A non-200 response carries `{"error": {"type", "id", "code", "message"}}`, excep
 | 408 response with code `system_timeout` | Gaffa did not answer the sync request in time, not a script error | Retry, or switch to the async-poll template |
 | `data.state` `completed` but an action `output` is empty | target-site DOM change vs wrong selector | Diff actions against a fresh capture, then correct the selector or accept the DOM moved |
 | `parse_json` action has `error: action_failed`, no `output` | invalid `data_schema`, or the action's `error` reads `Page too large to parse (over 240,000 characters)` or `Parse timed out (over 90 seconds)` | Fix the schema to the structured form first. A page too large takes a `selector` or an `input_token_cap` below 60,000 tokens. A timeout takes fewer fields or a smaller region |
-| `data.error_reason` matches bot detection or captcha | target-site bot protection | Set `proxy_location` (`us` by default) if the request had none, or try another location (`ie`, `sg`, `fr`) if one is blocked. Not a script change |
+| `data.error_reason` matches bot detection or captcha | the site refused automated access | Not a script fix. Tell the developer the request id and `error_reason`, no retry |
 | a proxy or access error | the site is restricted on the proxy network | Retry the request once without `proxy_location` |
 | `data.running_time` much greater than `data.page_load_time` | flaky timing | Add a `wait` action or raise `time_limit` |
 | `data.error` is `request_timeout` and the open actions end `action_cancelled` | the request hit `time_limit` | Raise `time_limit` within the plan cap or trim the actions. A request cancelled this way is not billed |
