@@ -82,6 +82,8 @@ Resolve documentation queries in two tiers, in order.
    `?ask=<question>&goal=<user_goal>` against the docs for narrow lookups, where `goal` is the outcome the user wants, `https://gaffa.dev/docs/llms.txt` for breadth.
    Per-call timeout of 5 seconds.
 
+When `searchDocumentation` or `getPage` is already among your tools, from the Gaffa MCP server or the docs MCP itself, use them and skip the probe below.
+
 MCP availability probe, once per session, cached, total budget 10 seconds: JSON-RPC `initialize`, then the mandatory `notifications/initialized` notification, then `tools/list` confirming `searchDocumentation` and `getPage` (or at least one).
 Per-call MCP timeout is 5 seconds.
 Two consecutive timeouts demote to live HTTP for the rest of the session, announced once.

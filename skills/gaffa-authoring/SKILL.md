@@ -17,6 +17,11 @@ For anything beyond them, consult the live docs (see Doc-fetching strategy).
 1. Auth header is `X-API-Key: <key>`.
    Read from `GAFFA_API_KEY` env var.
    Never hard-code.
+   Without a key, use the tools `call_endpoint_read`, `call_endpoint_write` and `read_output` when they are among your tools, a client may prefix them with the server name, like `mcp__gaffa__call_endpoint_read`.
+   They come from the Gaffa MCP server and make the calls signed in as the user, so no key is needed.
+   Everything this skill says about request bodies still applies.
+   With no key set, credential hygiene rule 4 has nothing to scrub, so skip its entropy warning.
+   Code you hand back to the developer still reads `GAFFA_API_KEY`.
 2. `POST /v1/browser/requests` runs synchronously by default and returns the finished result.
    Set `"async": true` to get an id back immediately.
    Poll `GET /v1/browser/requests/{id}` for the result.
@@ -150,6 +155,8 @@ Resolve documentation queries in two tiers, in order.
    Per-call timeout of 5 seconds.
    Used when the MCP is not configured or returns an error.
 
+When `searchDocumentation` or `getPage` is already among your tools, from the Gaffa MCP server or the docs MCP itself, use them and skip the probe below.
+
 MCP availability probe, once per session, cached, total budget 10 seconds:
 
 1. JSON-RPC `initialize` over POST.
@@ -178,6 +185,8 @@ When the task reads data off a page, fetching the docs is not enough, capture th
 - Do not guess the page's markup.
   Whether the code needs a selector (for `parse_json` with a `selector`, `capture_element`, `click`, `select`, `type`, or `wait`) or parses a capture in the script itself, do not infer the class names or the element shape from the URL or from the existing code.
   First fetch the real page with gaffa using a `generate_simplified_dom` or `capture_dom` capture, read the actual elements, then write the selector or the parser from what is really there.
+  Without a key, run that capture through `call_endpoint_write` and read its output with `read_output`.
+  Text output over 100,000 bytes comes back cut off, so prefer `generate_simplified_dom` or a capture with a `selector` on a large page.
   Content that is missing from a DOM capture may still be reachable: `capture_dom` and `generate_simplified_dom` cover the main page only, and show iframes and web components as empty tags, so the element may live in a same-origin iframe or a web component's shadow DOM, where it can still be reached by a selector directly.
   Content missing from the capture may also have rendered late, so add a `wait` for its selector before the capture and try again rather than assuming it is unreachable.
   A `wait` you add is only a precondition, the capture is still the action that reads the page, so keep the capture's own parameters such as a `custom_id` or a `selector` on the capture action, not on the `wait`.
