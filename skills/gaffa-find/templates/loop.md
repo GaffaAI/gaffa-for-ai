@@ -21,7 +21,7 @@ Optional inputs besides `url` and `async`: `include` and `exclude` regex filters
 If a `search_query` request fails, fall back to the plain listing narrowed with `include`/`exclude`.
 It takes a root-level `max_cache_age` in seconds, defaulting to 6 hours and capped by the server-side cache retention window (6 hours by default), so larger values are clamped, and 0 always rebuilds.
 The path is singular `map`, not `maps`.
-The map body takes no `proxy_location`, the crawl already goes out through residential proxies.
+The map body takes no `proxy_location`, map requests already go out through Gaffa's proxies.
 A mapping request has a maximum running time of 60 seconds, after which an error is returned.
 
 ## Reconnaissance: broad markdown capture
@@ -46,7 +46,7 @@ curl -sS -X POST https://api.gaffa.dev/v1/browser/requests \
 ```
 
 The loop keeps `record_request: true` on its reconnaissance requests, drop it from the re-runnable script you hand back.
-`proxy_location` stays in the re-runnable script, it is there to help the request succeed rather than for the reconnaissance.
+`proxy_location` stays in the re-runnable script, it is there for reliable results and region-specific content rather than for the reconnaissance.
 
 ## Targeted extraction with the parse_json action
 

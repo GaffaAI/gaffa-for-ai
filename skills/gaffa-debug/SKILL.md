@@ -1,6 +1,6 @@
 ---
 name: gaffa-debug
-description: Use when a scraping or browser automation script or request misbehaves, identified by a gaffa brq_* request ID or a script that errors, returns null, times out, or gives wrong output, whether or not gaffa is mentioned. Pulls the request recording, classifies the failure (gaffa API misuse, target-site change, bot detection, flaky timing, wrong action), and proposes a minimal patch. For a failing script that does not use gaffa, diagnoses from the script and offers a gaffa version.
+description: Use when a scraping or browser automation script or request misbehaves, identified by a gaffa brq_* request ID or a script that errors, returns null, times out, or gives wrong output, whether or not gaffa is mentioned. Pulls the request recording, classifies the failure (gaffa API misuse, target-site change, access refused by the site, flaky timing, wrong action), and proposes a minimal patch or says when there is no script-side fix. For a failing script that does not use gaffa, diagnoses from the script and offers a gaffa version.
 ---
 
 # gaffa debug
@@ -143,9 +143,9 @@ All of these fields live under the top-level `data` object in the response.
   Check the schema shape first, then the action's `error`.
   Where the data sits in a stable, well-structured place, say a table or a known element, another option is to stop using `parse_json` for it: `parse_table` or `capture_element` cannot fail this way, cost the same every run, and are the better patch.
   Classify that as a wrong action rather than a `parse_json` to be tuned.
-- `data.error_reason` matching bot detection or captcha indicates target-site bot protection.
-  If the recording shows no `proxy_location` on the request, suggest adding one with `us` as the default, not a script change.
-  If one location is blocked, try another supported location (ie, sg, fr), unless the goal is geo-specific and switching would return irrelevant results.
+- `data.error_reason` matching bot detection or captcha means the site refused automated access.
+  That is a target-side failure with no script-side fix, so tell the developer the request id, its `error_reason` and that the site refused access.
+  Don't retry it, since the retry without `proxy_location` is only for proxy or access errors.
 - `data.running_time` much greater than `data.page_load_time` indicates flaky timing.
   Add a `wait` action or raise `time_limit`.
   Both are duration strings (for example `00:00:01.04`), not numbers.

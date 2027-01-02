@@ -59,7 +59,7 @@ If you set `record_request: true`, the response also carries `data.video`.
 
 - `record_request: true` lets `/gaffa-debug` inspect what happened later, within the plan-tiered retention window (7 days / 30 days / 3 months).
   It costs extra, so set it while exploring or debugging, not in shipped code.
-- `proxy_location` is set to `us`, so the request goes out from a residential IP in that country instead of the datacenter IP it uses when the field is unset.
+- `proxy_location` is set to `us`, so the request goes out through a residential IP in that country, for reliable results and region-specific content.
   Another supported location (`ie`, `sg`, `fr`) changes the country, and proxy bandwidth is billed at 750 credits per 1GB.
 - `max_cache_age` is a root-level field, not under `settings`, and is in seconds.
   It defaults to 0, so the cross-user cache is only used when you set it.
