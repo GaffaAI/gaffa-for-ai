@@ -27,6 +27,11 @@ The skill enforces the caps below.
 1. Auth header is `X-API-Key: <key>`.
    Read from `GAFFA_API_KEY` env var.
    Never hard-code.
+   Without a key, use the tools `call_endpoint_read`, `call_endpoint_write` and `read_output` when they are among your tools, a client may prefix them with the server name, like `mcp__gaffa__call_endpoint_read`.
+   They come from the Gaffa MCP server and make the calls signed in as the user, so no key is needed.
+   Everything this skill says about request bodies, caps and confirmation still applies.
+   With no key set, credential hygiene rule 4 has nothing to scrub, so skip its entropy warning.
+   Code you hand back to the developer still reads `GAFFA_API_KEY`.
 2. `POST /v1/browser/requests` runs synchronously by default and returns the finished result.
    Set `"async": true` to get an id back immediately.
    Poll `GET /v1/browser/requests/{id}` for the result.
@@ -105,6 +110,8 @@ Resolve documentation queries in two tiers, in order.
    `?ask=<question>&goal=<user_goal>` against the docs for narrow lookups, where `goal` is the outcome the user wants, `https://gaffa.dev/docs/llms.txt` for breadth.
    Per-call timeout of 5 seconds.
 
+When `searchDocumentation` or `getPage` is already among your tools, from the Gaffa MCP server or the docs MCP itself, use them and skip the probe below.
+
 MCP availability probe, once per session, cached, total budget 10 seconds: JSON-RPC `initialize`, then the mandatory `notifications/initialized` notification, then `tools/list` confirming `searchDocumentation` and `getPage` (or at least one).
 Per-call MCP timeout is 5 seconds.
 Two consecutive timeouts demote to live HTTP for the rest of the session, announced once.
@@ -172,6 +179,8 @@ On `needs-human-review` or `terminal-failure`, end the output with one line: *St
 - Set `proxy_location` on every browser request, the loop and the re-runnable script alike, `us` unless the target is clearly in another supported country or the developer asks for one.
   It routes the request through a residential IP in that country, for reliable results and region-specific content.
   If a request fails with a proxy or access error, retry it once without `proxy_location`, some sites are restricted on the proxy network.
+- Without a key, send each loop request through `call_endpoint_write` (a `GET` poll through `call_endpoint_read`) and read action outputs with `read_output`.
+  Caps, recording, proxy, time limit and the reasoning log stay as they are.
 - Do not invent an answer.
   If the goal is not found within budget, stop with `needs-human-review` and say so plainly.
 - Returns both the answer and the working, re-runnable gaffa script, with the complete script as a code block in the answer, not only in a file.

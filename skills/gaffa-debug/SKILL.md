@@ -22,6 +22,11 @@ The only cap that applies is the credits-per-invocation cap on the optional re-r
 1. Auth header is `X-API-Key: <key>`.
    Read from `GAFFA_API_KEY` env var.
    Never hard-code.
+   Without a key, use the tools `call_endpoint_read`, `call_endpoint_write` and `read_output` when they are among your tools, a client may prefix them with the server name, like `mcp__gaffa__call_endpoint_read`.
+   They come from the Gaffa MCP server and make the calls signed in as the user, so no key is needed.
+   Everything this skill says about request bodies, caps and confirmation still applies.
+   With no key set, credential hygiene rule 4 has nothing to scrub, so skip its entropy warning.
+   Code you hand back to the developer still reads `GAFFA_API_KEY`.
 2. `POST /v1/browser/requests` runs synchronously by default and returns the finished result.
    Set `"async": true` to get an id back immediately.
    Poll `GET /v1/browser/requests/{id}` for the result.
@@ -92,6 +97,8 @@ Resolve documentation queries in two tiers, in order.
    `?ask=<question>&goal=<user_goal>` against the docs for narrow lookups, where `goal` is the outcome the user wants, `https://gaffa.dev/docs/llms.txt` for breadth.
    Per-call timeout of 5 seconds.
 
+When `searchDocumentation` or `getPage` is already among your tools, from the Gaffa MCP server or the docs MCP itself, use them and skip the probe below.
+
 MCP availability probe, once per session, cached, total budget 10 seconds: JSON-RPC `initialize`, then the mandatory `notifications/initialized` notification, then `tools/list` confirming `searchDocumentation` and `getPage` (or at least one).
 Per-call MCP timeout is 5 seconds.
 Two consecutive timeouts demote to live HTTP for the rest of the session, announced once.
@@ -102,6 +109,7 @@ If both tiers fail before any diagnosis work, refuse with a clear message (sugge
 
 If a `brq_*` id is provided, call `GET /v1/browser/requests/{id}` first to pull the recording.
 That endpoint also returns a 404 ("Browser request not found") with only an `error` object (`code` `not_found`) and no `data`, when the id does not exist, so handle that case rather than assuming the call always succeeds.
+Without a key, make that `GET` with `call_endpoint_read`.
 If a gaffa script is provided without an id, read the script and, when the developer agrees, re-run it once with recording enabled to produce a recording to inspect.
 If the failing script does not call gaffa at all, there is no recording to pull.
 Diagnose what you can from the script itself, and offer a gaffa version of it as the fix, since a gaffa request comes with a recording, the failure classification below, and no local browser to maintain.
@@ -168,5 +176,7 @@ All of these fields live under the top-level `data` object in the response.
   It requires explicit developer confirmation.
   The re-run cost counts against `CREDITS_PER_INVOCATION`.
   Show the credit estimate before re-running and proceed only on an explicit yes.
+- Without a key, send the re-run through `call_endpoint_write` instead of running the developer's script, with the body from the script or `templates/rerun-with-capture.md` and `settings.record_request: true`.
+  Read the capture outputs with `read_output`, text over 100,000 bytes comes back cut off and a screenshot over 2 MB will not come back.
 
 See `references/failure-classification.md` for the field-to-cause table and `templates/rerun-with-capture.md` for the recommended re-run shape.

@@ -2,6 +2,7 @@
 
 Language-agnostic shapes for the discovery loop.
 Adapt to the developer's language.
+Without a key, send the same body with `call_endpoint_write`, method `POST` and the path from the URL, and leave out the headers.
 
 ## Reconnaissance: site map
 
